@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Danh sách sản phẩm</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            margin: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #f2f2f2;
+            cursor: pointer;
+        }
+
+        .pagination a {
+            margin: 5px;
+            padding: 8px 12px;
+            border: 1px solid #007bff;
+            text-decoration: none;
+        }
+
+        .active {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Danh sách sản phẩm</h2>
+
+<p class="error" th:if="${error}" th:text="${error}"></p>
+
+<div class="search-box">
+    <form th:action="@{/products/search}" method="get">
+
+        Tên:
+        <input type="text" name="name" th:value="${param.name}">
+
+        Giá từ:
+        <input type="number" name="minPrice" th:value="${param.minPrice}">
+
+        đến:
+        <input type="number" name="maxPrice" th:value="${param.maxPrice}">
+
+        <button type="submit">Tìm kiếm</button>
+    </form>
+</div>
+
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Tên sản phẩm</th>
+
+        <th>
+            <a th:href="@{/products(page=${currentPage}, sortBy='price', direction=${direction == 'asc' ? 'desc' : 'asc'})}">
+                Giá
+            </a>
+        </th>
+
+        <th>Tồn kho</th>
+        <th>Danh mục</th>
+        <th>Trạng thái</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="p : ${products}">
+        <td th:text="${p.id}"></td>
+        <td th:text="${p.productName}"></td>
+        <td th:text="${p.price}"></td>
+        <td th:text="${p.stockQuantity}"></td>
+        <td th:text="${p.category}"></td>
+        <td th:text="${p.status ? 'Đang bán' : 'Ngừng bán'}"></td>
+    </tr>
+
+    <tr th:if="${#lists.isEmpty(products)}">
+        <td colspan="6">Không có sản phẩm</td>
+    </tr>
+    </tbody>
+</table>
+
+<div class="pagination">
+
+    <a th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+       th:href="@{/products(page=${i})}"
+       th:text="${i + 1}"
+       th:classappend="${i == currentPage} ? 'active'">
+    </a>
+
+</div>
+
+</body>
+</html>
